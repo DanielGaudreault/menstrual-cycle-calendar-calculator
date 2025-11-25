@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menstrual Cycle Calendar Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd9);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #e91e63, #ad1457);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            background-color: #f8f8f8;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #ad1457;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #e91e63;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(to right, #e91e63, #ad1457);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+            margin: 20px auto 0;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.4);
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .cycle-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #e91e63;
+        }
+        
+        .info-card h3 {
+            color: #ad1457;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-card h3 i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .calendar {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .calendar h2 {
+            color: #ad1457;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .month {
+            margin-bottom: 30px;
+        }
+        
+        .month h3 {
+            background: linear-gradient(to right, #e91e63, #ad1457);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .day {
+            text-align: center;
+            padding: 10px 5px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .day-header {
+            font-weight: 700;
+            color: #ad1457;
+            background-color: #f8f8f8;
+        }
+        
+        .period-day {
+            background-color: #fce4ec;
+            color: #ad1457;
+            font-weight: 600;
+        }
+        
+        .fertile-day {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        
+        .ovulation-day {
+            background-color: #c8e6c9;
+            color: #1b5e20;
+            font-weight: 700;
+        }
+        
+        .safe-day {
+            background-color: #f5f5f5;
+            color: #757575;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #757575;
+            font-size: 0.9rem;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .disclaimer {
+            background-color: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #e65100;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cycle-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .days {
+                grid-template-columns: repeat(7, 1fr);
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Menstrual Cycle Calendar</h1>
+            <p class="subtitle">Track your cycle and plan ahead</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2>Enter Your Cycle Information</h2>
+                <div class="form-group">
+                    <label for="startDate">Last Period Start Date</label>
+                    <input type="date" id="startDate" value="2025-11-24">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cycleLength">Cycle Length (in days)</label>
+                    <select id="cycleLength">
+                        <option value="21">21 days</option>
+                        <option value="22">22 days</option>
+                        <option value="23">23 days</option>
+                        <option value="24">24 days</option>
+                        <option value="25">25 days</option>
+                        <option value="26">26 days</option>
+                        <option value="27">27 days</option>
+                        <option value="28" selected>28 days (Average)</option>
+                        <option value="29">29 days</option>
+                        <option value="30">30 days</option>
+                        <option value="31">31 days</option>
+                        <option value="32">32 days</option>
+                        <option value="33">33 days</option>
+                        <option value="34">34 days</option>
+                        <option value="35">35 days</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="periodLength">Period Length (in days)</label>
+                    <select id="periodLength">
+                        <option value="3">3 days</option>
+                        <option value="4">4 days</option>
+                        <option value="5" selected>5 days (Average)</option>
+                        <option value="6">6 days</option>
+                        <option value="7">7 days</option>
+                        <option value="8">8 days</option>
+                    </select>
+                </div>
+                
+                <button id="calculateBtn">Calculate My Cycle</button>
+            </div>
+            
+            <div class="results-section" id="resultsSection">
+                <h2>Your Cycle Overview</h2>
+                
+                <div class="cycle-info">
+                    <div class="info-card">
+                        <h3>Current Period</h3>
+                        <p><strong>Start Date:</strong> <span id="currentStart">Monday, November 24</span></p>
+                        <p><strong>End Date:</strong> <span id="currentEnd">Sunday, November 30</span></p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>Next Period</h3>
+                        <p><strong>Start Date:</strong> <span id="nextStart">Monday, December 22</span></p>
+                        <p><strong>End Date:</strong> <span id="nextEnd">Sunday, December 28</span></p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>Fertility Window</h3>
+                        <p><strong>Ovulation Date:</strong> <span id="ovulationDate">Sunday, December 8</span></p>
+                        <p><strong>Fertile Days:</strong> <span id="fertileDays">December 4 - December 12</span></p>
+                    </div>
+                </div>
+                
+                <div class="calendar">
+                    <h2>Cycle Calendar</h2>
+                    
+                    <div class="month" id="november">
+                        <h3>November 2025</h3>
+                        <div class="days" id="novemberDays">
+                            <!-- Days will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="month" id="december">
+                        <h3>December 2025</h3>
+                        <div class="days" id="decemberDays">
+                            <!-- Days will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="month" id="january">
+                        <h3>January 2026</h3>
+                        <div class="days" id="januaryDays">
+                            <!-- Days will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #fce4ec;"></div>
+                        <span>Period Days</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #e8f5e9;"></div>
+                        <span>Fertile Days</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #c8e6c9;"></div>
+                        <span>Ovulation Day</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #f5f5f5;"></div>
+                        <span>Safe Days</span>
+                    </div>
+                </div>
+                
+                <div class="disclaimer">
+                    <p><strong>Note:</strong> This calculator provides estimates based on average cycle patterns. Individual cycles can vary. Consult with a healthcare provider for personalized medical advice.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Menstrual Cycle Calendar Calculator &copy; 2025 | For informational purposes only</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            // Set default date to November 24, 2025
+            document.getElementById('startDate').value = '2025-11-24';
+            
+            calculateBtn.addEventListener('click', function() {
+                calculateCycle();
+            });
+            
+            // Calculate on page load with default values
+            calculateCycle();
+            
+            function calculateCycle() {
+                const startDate = new Date(document.getElementById('startDate').value);
+                const cycleLength = parseInt(document.getElementById('cycleLength').value);
+                const periodLength = parseInt(document.getElementById('periodLength').value);
+                
+                // Calculate next period start date
+                const nextPeriodStart = new Date(startDate);
+                nextPeriodStart.setDate(startDate.getDate() + cycleLength);
+                
+                // Calculate ovulation date (14 days before next period)
+                const ovulationDate = new Date(nextPeriodStart);
+                ovulationDate.setDate(nextPeriodStart.getDate() - 14);
+                
+                // Calculate fertile window (5 days before ovulation to 1 day after)
+                const fertileStart = new Date(ovulationDate);
+                fertileStart.setDate(ovulationDate.getDate() - 5);
+                
+                const fertileEnd = new Date(ovulationDate);
+                fertileEnd.setDate(ovulationDate.getDate() + 1);
+                
+                // Update the results section
+                document.getElementById('currentStart').textContent = formatDate(startDate);
+                document.getElementById('currentEnd').textContent = formatDate(new Date(startDate.getTime() + (periodLength - 1) * 24 * 60 * 60 * 1000));
+                
+                document.getElementById('nextStart').textContent = formatDate(nextPeriodStart);
+                document.getElementById('nextEnd').textContent = formatDate(new Date(nextPeriodStart.getTime() + (periodLength - 1) * 24 * 60 * 60 * 1000));
+                
+                document.getElementById('ovulationDate').textContent = formatDate(ovulationDate);
+                document.getElementById('fertileDays').textContent = `${formatDate(fertileStart)} - ${formatDate(fertileEnd)}`;
+                
+                // Generate calendars
+                generateCalendar('november', 2025, 10, startDate, periodLength, nextPeriodStart, ovulationDate, fertileStart, fertileEnd);
+                generateCalendar('december', 2025, 11, startDate, periodLength, nextPeriodStart, ovulationDate, fertileStart, fertileEnd);
+                generateCalendar('january', 2026, 0, startDate, periodLength, nextPeriodStart, ovulationDate, fertileStart, fertileEnd);
+                
+                // Show results section
+                resultsSection.style.display = 'block';
+                
+                // Scroll to results
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            function formatDate(date) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                return date.toLocaleDateString('en-US', options);
+            }
+            
+            function generateCalendar(monthId, year, month, startDate, periodLength, nextPeriodStart, ovulationDate, fertileStart, fertileEnd) {
+                const calendarElement = document.getElementById(monthId + 'Days');
+                calendarElement.innerHTML = '';
+                
+                // Add day headers
+                const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                daysOfWeek.forEach(day => {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'day day-header';
+                    dayElement.textContent = day;
+                    calendarElement.appendChild(dayElement);
+                });
+                
+                // Get first day of month and number of days
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                
+                // Add empty cells for days before the first day of the month
+                for (let i = 0; i < firstDay.getDay(); i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'day';
+                    calendarElement.appendChild(emptyDay);
+                }
+                
+                // Add days of the month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const currentDate = new Date(year, month, day);
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'day';
+                    dayElement.textContent = day;
+                    
+                    // Check if this day is part of the current period
+                    const periodEnd = new Date(startDate);
+                    periodEnd.setDate(startDate.getDate() + periodLength - 1);
+                    
+                    if (currentDate >= startDate && currentDate <= periodEnd) {
+                        dayElement.classList.add('period-day');
+                    }
+                    
+                    // Check if this day is part of the next period
+                    const nextPeriodEnd = new Date(nextPeriodStart);
+                    nextPeriodEnd.setDate(nextPeriodStart.getDate() + periodLength - 1);
+                    
+                    if (currentDate >= nextPeriodStart && currentDate <= nextPeriodEnd) {
+                        dayElement.classList.add('period-day');
+                    }
+                    
+                    // Check if this day is the ovulation day
+                    if (currentDate.getTime() === ovulationDate.getTime()) {
+                        dayElement.classList.add('ovulation-day');
+                    }
+                    
+                    // Check if this day is in the fertile window
+                    if (currentDate >= fertileStart && currentDate <= fertileEnd) {
+                        dayElement.classList.add('fertile-day');
+                    }
+                    
+                    // If none of the above, it's a safe day
+                    if (!dayElement.classList.contains('period-day') && 
+                        !dayElement.classList.contains('ovulation-day') && 
+                        !dayElement.classList.contains('fertile-day')) {
+                        dayElement.classList.add('safe-day');
+                    }
+                    
+                    calendarElement.appendChild(dayElement);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
